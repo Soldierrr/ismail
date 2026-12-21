@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Call-for-Paper Flyer Maker</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="pn ed">
+    <div class="ed-head">
+      <h1>Call-for-Paper Flyer Maker</h1>
+      <p class="s">Changes preview live and save automatically in this browser.</p>
+      <div class="tabs" id="edTabs" role="tablist">
+        <button type="button" role="tab" data-tab="journal" class="active">Journal</button>
+        <button type="button" role="tab" data-tab="content">Content</button>
+        <button type="button" role="tab" data-tab="style">Style</button>
+        <button type="button" role="tab" data-tab="footer">Footer</button>
+      </div>
+    </div>
+    <div class="ed-body" id="f"></div>
+    <div class="ed-foot">
+      <button id="dlBtn" type="button">Download flyer (PNG)</button>
+      <div class="btns">
+        <button id="exportBtn" type="button" class="g sm">Export</button>
+        <button id="importBtn" type="button" class="g sm">Import</button>
+        <button id="resetBtn" type="button" class="g sm">Reset</button>
+      </div>
+      <input id="importFile" type="file" accept=".json,application/json" hidden>
+      <div id="msg" role="status"></div>
+    </div>
+  </div>
+  <div class="pv pn">
+    <div class="pv-bar">
+      <div class="pv-left">
+        <div class="seg size-seg" id="sizeTabs" role="tablist" aria-label="Flyer size">
+          <button type="button" role="tab" data-size="a4" class="active">A4</button>
+          <button type="button" role="tab" data-size="square">Square</button>
+        </div>
+        <span id="tplInfo" class="pv-meta">Design 1 of 15</span>
+      </div>
+      <div class="pv-actions">
+        <button id="prevDesignBtn" type="button" class="g sm">← Previous</button>
+        <button id="shuffleDesignBtn" type="button" class="sm">Shuffle design</button>
+      </div>
+    </div>
+    <div class="pv-stage"><canvas id="cv" width="1080" height="1528"></canvas></div>
+    <div id="warn" role="alert"></div>
+  </div>
+</div>
+<script src="vendor/qrcode.min.js"></script>
+<script src="assets/logos.js"></script>
+<script src="assets/brand.js"></script>
+<script src="assets/render.js"></script>
+<script src="assets/templates.js"></script>
+<script src="assets/templates_extra.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
