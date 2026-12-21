@@ -1,7 +1,6 @@
 /**
- * Sahal Isma'il Junaidu — Portfolio Interactive UX
- * Handles theme switching, workbench tabs, project filtering,
- * one-click email copy, live Zaria (WAT) clock, scroll-spy, and reveals.
+ * Sahal Isma'il Junaidu — Portfolio Interactive UX (CSP-Strict)
+ * Zero inline styles or unsafe DOM sinks; strict allowlist validation.
  */
 (function () {
     'use strict';
@@ -9,11 +8,18 @@
     const root = document.documentElement;
     root.classList.add('js-ready');
 
+    const ALLOWED_THEMES = new Set(['dark', 'light']);
+    const ALLOWED_TABS = new Set(['profile', 'network', 'pipeline']);
+    const ALLOWED_FILTERS = new Set(['all', 'web', 'network', 'devops']);
+    const EMAIL_PATTERN = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    const FALLBACK_EMAIL = 'ismailsahal05@gmail.com';
+
     // 1. Theme Persistence & Toggle (Dark default, crisp Light alternative)
     const THEME_KEY = 'sahal_portfolio_theme';
     const themeToggle = document.getElementById('theme-toggle');
 
     function applyTheme(theme) {
+        if (!ALLOWED_THEMES.has(theme)) return;
         root.setAttribute('data-theme', theme);
         try {
             localStorage.setItem(THEME_KEY, theme);
@@ -24,7 +30,7 @@
 
     try {
         const savedTheme = localStorage.getItem(THEME_KEY);
-        if (savedTheme === 'light' || savedTheme === 'dark') {
+        if (ALLOWED_THEMES.has(savedTheme)) {
             root.setAttribute('data-theme', savedTheme);
         }
     } catch (_) {
@@ -65,7 +71,7 @@
         navToggle.setAttribute('aria-expanded', 'false');
         mobileDrawer.classList.remove('open');
         mobileDrawer.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
+        document.body.classList.remove('drawer-open');
     }
 
     if (navToggle && mobileDrawer) {
@@ -78,12 +84,19 @@
                 navToggle.setAttribute('aria-expanded', 'true');
                 mobileDrawer.classList.add('open');
                 mobileDrawer.setAttribute('aria-hidden', 'false');
-                document.body.style.overflow = 'hidden';
+                document.body.classList.add('drawer-open');
             }
         });
 
         mobileDrawer.querySelectorAll('a').forEach((link) => {
             link.addEventListener('click', closeDrawer);
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && mobileDrawer.classList.contains('open')) {
+                closeDrawer();
+                navToggle.focus();
+            }
         });
 
         window.addEventListener('resize', () => {
@@ -95,15 +108,17 @@
 
     // 3. Interactive Engineering Workbench Tabs (Hero)
     const wbTabs = document.querySelectorAll('.wb-tab');
-    const wbPanels = {
+    const wbPanels = Object.freeze({
         profile: document.getElementById('panel-profile'),
         network: document.getElementById('panel-network'),
         pipeline: document.getElementById('panel-pipeline')
-    };
+    });
 
     wbTabs.forEach((tab) => {
         tab.addEventListener('click', () => {
             const target = tab.getAttribute('data-tab');
+            if (!ALLOWED_TABS.has(target)) return;
+
             wbTabs.forEach((t) => {
                 const isMatch = t === tab;
                 t.classList.toggle('active', isMatch);
@@ -130,6 +145,8 @@
     filterChips.forEach((chip) => {
         chip.addEventListener('click', () => {
             const filter = chip.getAttribute('data-filter');
+            if (!ALLOWED_FILTERS.has(filter)) return;
+
             filterChips.forEach((c) => {
                 const active = c === chip;
                 c.classList.toggle('active', active);
@@ -144,7 +161,7 @@
         });
     });
 
-    // 5. One-Click Copy Email + Toast Feedback
+    // 5. One-Click Copy Email + Validated Fallback
     const toast = document.getElementById('copy-toast');
     const toastMsg = document.getElementById('toast-message');
     let toastTimer = null;
@@ -161,7 +178,8 @@
 
     document.querySelectorAll('.copy-email-trigger').forEach((btn) => {
         btn.addEventListener('click', async () => {
-            const email = btn.getAttribute('data-email') || 'ismailsahal05@gmail.com';
+            const rawEmail = (btn.getAttribute('data-email') || '').trim();
+            const email = EMAIL_PATTERN.test(rawEmail) ? rawEmail : FALLBACK_EMAIL;
             const labelEl = btn.querySelector('.copy-label');
             const previousText = labelEl ? labelEl.textContent : '';
 
@@ -171,8 +189,8 @@
                 } else {
                     const temp = document.createElement('textarea');
                     temp.value = email;
-                    temp.style.position = 'fixed';
-                    temp.style.opacity = '0';
+                    temp.setAttribute('readonly', '');
+                    temp.className = 'sr-clipboard-fallback';
                     document.body.appendChild(temp);
                     temp.select();
                     document.execCommand('copy');
@@ -187,7 +205,7 @@
                 }
                 showToast(`Copied ${email} to clipboard`);
             } catch (_) {
-                window.location.href = `mailto:${email}`;
+                window.location.href = `mailto:${encodeURIComponent(email)}`;
             }
         });
     });
@@ -226,7 +244,7 @@
         const spyObserver = new IntersectionObserver(
             (entries) => {
                 entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
+                    if (entry.isIntersecting && window.scrollY >= 240) {
                         const id = entry.target.id;
                         navLinks.forEach((link) => {
                             link.classList.toggle('active', link.getAttribute('data-section') === id);
@@ -240,17 +258,13 @@
         sections.forEach((sec) => spyObserver.observe(sec));
     }
 
-    // 8. Staggered Scroll-Reveal Animations
+    // 8. Staggered Scroll-Reveal Animations (CSP-safe CSS delays)
     const revealEls = document.querySelectorAll('.reveal');
     if ('IntersectionObserver' in window) {
         const revealObserver = new IntersectionObserver(
             (entries, observer) => {
                 entries.forEach((entry) => {
                     if (entry.isIntersecting) {
-                        const delay = Number(entry.target.getAttribute('data-delay') || 0);
-                        if (delay > 0) {
-                            entry.target.style.transitionDelay = `${delay}ms`;
-                        }
                         entry.target.classList.add('in-view');
                         observer.unobserve(entry.target);
                     }

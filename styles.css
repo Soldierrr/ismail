@@ -118,6 +118,20 @@ body {
     transition: background-color 0.3s var(--ease-std), color 0.3s var(--ease-std);
 }
 
+body.drawer-open {
+    overflow: hidden;
+}
+
+.sr-clipboard-fallback {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
 ::selection {
     background: var(--accent-soft);
     color: var(--accent);
@@ -1442,6 +1456,15 @@ strong {
     transform-origin: bottom;
 }
 
+.pkt-bars .pkt-b1 { height: 38%; }
+.pkt-bars .pkt-b2 { height: 72%; }
+.pkt-bars .pkt-b3 { height: 54%; }
+.pkt-bars .pkt-b4 { height: 92%; }
+.pkt-bars .pkt-b5 { height: 64%; }
+.pkt-bars .pkt-b6 { height: 45%; }
+.pkt-bars .pkt-b7 { height: 80%; }
+.pkt-bars .pkt-b8 { height: 50%; }
+
 .project-showcase-card:hover .pkt-bars span:nth-child(odd) {
     transform: scaleY(1.12);
 }
@@ -1782,6 +1805,11 @@ a.channel-item:hover .channel-arrow {
     opacity: 1;
     transform: translateY(0);
 }
+
+.js-ready .reveal[data-delay="80"] { transition-delay: 80ms; }
+.js-ready .reveal[data-delay="100"] { transition-delay: 100ms; }
+.js-ready .reveal[data-delay="120"] { transition-delay: 120ms; }
+.js-ready .reveal[data-delay="160"] { transition-delay: 160ms; }
 
 @media (prefers-reduced-motion: reduce) {
     html {

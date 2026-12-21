@@ -1,0 +1,43 @@
+# ==========================================================================
+# Security Hardening Configuration — Apache / XAMPP
+# ==========================================================================
+
+# 1. Disable Directory Indexing
+Options -Indexes
+
+# 2. Block HTTP access to hidden dotfiles (.git, .env, .htaccess, etc.)
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# 3. Block HTTP access to local utility scripts, prompts, backups, and env files
+<FilesMatch "\.(ps1|py|md|log|sql|bak|env|local)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# 4. Enforce Defensive HTTP Security Headers (Scoped to exclude sibling XAMPP subprojects)
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header unset X-Powered-By
+
+    <If "%{REQUEST_URI} !~ m#/(Nurul.*Huda.*Website|Flyer.*Maker)/#i">
+        Header always set Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'"
+        Header always set X-Frame-Options "DENY"
+        Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()"
+        Header always set Cross-Origin-Opener-Policy "same-origin"
+        Header always set Cross-Origin-Resource-Policy "same-origin"
+    </If>
+</IfModule>

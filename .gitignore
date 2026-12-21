@@ -1,0 +1,20 @@
+# Environment & Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Dependencies & Build Caches
+node_modules/
+.vite/
+
+# OS & Editor Metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+
+# Separate Local Projects in XAMPP Directory
+Flyer Maker/
+Nurul Huda Website/
